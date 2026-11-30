@@ -20,7 +20,7 @@ find_package(nlohmann_json CONFIG REQUIRED)
 find_package(CURL REQUIRED)
 
 add_executable(${PROJECT_NAME} ${source_files})
-set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "BeamMP-Launcher")
+set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "LeagueLauncher")
 
 if (WIN32)
     find_package(ZLIB REQUIRED)

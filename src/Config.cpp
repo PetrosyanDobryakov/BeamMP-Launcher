@@ -49,13 +49,19 @@ void ParseConfig(const nlohmann::json& d) {
         deleteDuplicateMods = d["DeleteDuplicateMods"].get<bool>();
     }
 
+    // LEAGUE: адрес сервера лиги
+    if (d.contains("LeagueServer") && d["LeagueServer"].is_string()) {
+        options.league_server = d["LeagueServer"].get<std::string>();
+    }
+
 }
 
 void ConfigInit() {
-    if (fs::exists("Launcher.cfg")) {
-        std::ifstream cfg("Launcher.cfg");
+    // LEAGUE: свой конфиг, чтобы не трогать стоковый Launcher.cfg
+    if (fs::exists("LeagueLauncher.cfg")) {
+        std::ifstream cfg("LeagueLauncher.cfg");
         if (cfg.is_open()) {
-            auto Size = fs::file_size("Launcher.cfg");
+            auto Size = fs::file_size("LeagueLauncher.cfg");
             std::string Buffer(Size, 0);
             cfg.read(&Buffer[0], Size);
             cfg.close();
@@ -65,15 +71,16 @@ void ConfigInit() {
             }
             ParseConfig(d);
         } else
-            fatal("Failed to open Launcher.cfg!");
+            fatal("Failed to open LeagueLauncher.cfg!");
     } else {
-        std::ofstream cfg("Launcher.cfg");
+        std::ofstream cfg("LeagueLauncher.cfg");
         if (cfg.is_open()) {
             cfg <<
                 R"({
     "Port": 4444,
     "Build": "Default",
-    "CachingDirectory": "./Resources"
+    "CachingDirectory": "./Resources",
+    "LeagueServer": ""
 })";
             cfg.close();
         } else {

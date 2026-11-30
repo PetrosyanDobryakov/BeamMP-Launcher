@@ -434,22 +434,24 @@ void LinuxPatch() {
 #if defined(_WIN32)
 
 void InitLauncher() {
-    SetConsoleTitleA(("BeamMP Launcher v" + std::string(GetVer()) + GetPatch()).c_str());
+    SetConsoleTitleA(("League Launcher v0.1 (BeamMP fork) " + std::string(GetVer()) + GetPatch()).c_str());
     SetConsoleOutputCP(CP_UTF8);
     _setmode(_fileno(stdout), _O_U8TEXT);
     debug("Launcher Version : " + GetVer() + GetPatch());
     CheckName();
     LinuxPatch();
     CheckLocalKey();
-    CheckForUpdates(std::string(GetVer()) + GetPatch());
+    // LEAGUE: автообновление со стокового backend выключено —
+    // оно бы заменило наш exe официальным и убило бы лигу.
+    // Обновления раздаем через GitHub releases форка.
 }
 #elif defined(__linux__)
 
 void InitLauncher() {
-    info("BeamMP Launcher v" + GetVer() + GetPatch());
+    info("League Launcher v0.1 (BeamMP fork) " + GetVer() + GetPatch());
     CheckName();
     CheckLocalKey();
-    CheckForUpdates(std::string(GetVer()) + GetPatch());
+    // LEAGUE: автообновление со стокового backend выключено (см. выше).
 }
 #endif
 
@@ -514,7 +516,24 @@ void PreGame(const beammp_fs_string& GamePath) {
     info(beammp_wide("Game user path: ") + beammp_fs_string(GetGamePath()));
 
     if (!options.no_download) {
-        std::string LatestHash = HTTP::Get("https://backend.beammp.com/sha/mod?branch=" + Branch + "&pk=" + PublicKey);
+        // LEAGUE: мод берем из нашего форка, а не с backend BeamMP.
+        // league-mod.json лежит в ветке league форка и обновляется без пересборки лаунчера.
+        // Формат: {"version":"...","url":"...","sha256":"..."}.
+        std::string LeagueModURL = "https://github.com/PetrosyanDobryakov/BeamMP/releases/download/league-v0.1/BeamMP-league-v0.1.zip";
+        std::string LatestHash = "9d95a89964c596692404c9d0d5db0ba478952621834dc342d3a37c3424b07dc9";
+        try {
+            std::string Meta = HTTP::Get("https://raw.githubusercontent.com/PetrosyanDobryakov/BeamMP/league/league-mod.json");
+            auto m = nlohmann::json::parse(Meta, nullptr, false);
+            if (!m.is_discarded() && m.contains("url") && m.contains("sha256")
+                && m["url"].is_string() && m["sha256"].is_string()
+                && m["sha256"].get<std::string>().length() == 64) {
+                LeagueModURL = m["url"].get<std::string>();
+                LatestHash = m["sha256"].get<std::string>();
+                info("League mod metadata loaded");
+            }
+        } catch (const std::exception& e) {
+            warn(std::string("League mod metadata unavailable, using bundled defaults: ") + e.what());
+        }
         transform(LatestHash.begin(), LatestHash.end(), LatestHash.begin(), ::tolower);
         LatestHash.erase(std::remove_if(LatestHash.begin(), LatestHash.end(),
                              [](auto const& c) -> bool { return !std::isalnum(c); }),
@@ -547,11 +566,8 @@ void PreGame(const beammp_fs_string& GamePath) {
         std::string FileHash = fs::exists(ZipPath) ? Utils::GetSha256HashReallyFastFile(ZipPath) : "";
 
         if (FileHash != LatestHash) {
-            info("Downloading BeamMP Update " + LatestHash);
-            HTTP::Download("https://backend.beammp.com/builds/client?download=true"
-                           "&pk="
-                    + PublicKey + "&branch=" + Branch,
-                ZipPath, LatestHash);
+            info("Downloading League mod update " + LatestHash);
+            HTTP::Download(LeagueModURL, ZipPath, LatestHash);
         }
 
         beammp_fs_string Target(GetGamePath() / beammp_wide("mods/unpacked/beammp"));

@@ -24,6 +24,8 @@ struct Options {
     int game_arguments_length = 0;
     const char** argv = nullptr;
     int argc = 0;
+    // LEAGUE: адрес сервера лиги "ip:port", задается в LeagueLauncher.cfg
+    std::string league_server;
 };
 
 void InitOptions(int argc, const char *argv[], Options &options);

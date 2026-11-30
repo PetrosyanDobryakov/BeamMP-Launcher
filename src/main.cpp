@@ -10,6 +10,7 @@
 #include "Security/Init.h"
 #include "Startup.h"
 #include "Utils.h"
+#include "LeagueMenu.h"
 #include <curl/curl.h>
 #include <iostream>
 #include <thread>
@@ -46,6 +47,14 @@ int main(int argc, const char** argv) try {
     InitLauncher();
 
     info("IMPORTANT: You MUST keep this window open to play BeamMP!");
+
+    // LEAGUE: menu — Play goes into the stock flow, server ops stay in menu.
+    int action = 1;
+    if (!options.no_launch) {
+        action = LeagueMenu();
+        if (action == 0)
+            return 0;
+    }
 
     try {
         LegitimacyCheck();
