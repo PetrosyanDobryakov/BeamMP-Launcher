@@ -16,6 +16,7 @@
 #include "Network/network.hpp"
 #include "Options.h"
 #include "Startup.h"
+#include "Utils.h"
 
 #include <fstream>
 #include <iostream>
@@ -68,17 +69,19 @@ static void SaveLeagueServer(const std::string& s) {
 
 int LeagueMenu() {
     while (true) {
-        std::cout << "\n===== LEAGUE LAUNCHER (BeamMP fork) =====\n"
-                  << "League server: " << (options.league_server.empty() ? "<not set>" : options.league_server) << "\n"
-                  << "Bundled server: " << (LeagueServer::IsRunning() ? "RUNNING" : "stopped") << "\n"
-                  << "[1] Play (install league mod, start game)\n"
-                  << "[2] My server: start\n"
-                  << "[3] My server: stop\n"
-                  << "[4] My server: show log\n"
-                  << "[5] Set league server address\n"
-                  << "[6] Restore official BeamMP mod (rollback)\n"
-                  << "[0] Exit\n"
-                  << "> " << std::flush;
+        // LEAGUE: stdout переведен в Unicode еще в InitLauncher,
+        // поэтому меню только через wcout (narrow cout роняет CRT).
+        std::wcout << L"\n===== LEAGUE LAUNCHER (BeamMP fork) =====\n"
+                   << L"League server: " << Utils::ToWString(options.league_server.empty() ? "<not set>" : options.league_server) << L"\n"
+                   << L"Bundled server: " << (LeagueServer::IsRunning() ? L"RUNNING" : L"stopped") << L"\n"
+                   << L"[1] Play (install league mod, start game)\n"
+                   << L"[2] My server: start\n"
+                   << L"[3] My server: stop\n"
+                   << L"[4] My server: show log\n"
+                   << L"[5] Set league server address\n"
+                   << L"[6] Restore official BeamMP mod (rollback)\n"
+                   << L"[0] Exit\n"
+                   << L"> " << std::flush;
         std::string choice;
         std::getline(std::cin, choice);
         if (choice == "1") {

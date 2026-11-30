@@ -6,6 +6,7 @@
 
 #include "LeagueServer.h"
 #include "Logger.h"
+#include "Utils.h"
 
 #include <fstream>
 #include <iostream>
@@ -216,6 +217,7 @@ void LeagueServer::ShowLog(int lines) {
     while (std::getline(f, line))
         all.push_back(line);
     size_t from = all.size() > (size_t)lines ? all.size() - lines : 0;
+    // LEAGUE: вывод через wcout — stdout в Unicode-режиме (см. InitLauncher)
     for (size_t i = from; i < all.size(); ++i)
-        std::cout << all[i] << std::endl;
+        std::wcout << Utils::ToWString(all[i]) << std::endl;
 }
