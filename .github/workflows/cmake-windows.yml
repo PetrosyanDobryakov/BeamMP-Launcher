@@ -39,5 +39,6 @@ jobs:
       - name: Archive artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: BeamMP-Launcher.exe
-          path: ${{github.workspace}}/build-windows/Release/BeamMP-Launcher.exe
+          # LEAGUE: exe переименован в LeagueLauncher (см. CMakeLists OUTPUT_NAME)
+          name: LeagueLauncher.exe
+          path: ${{github.workspace}}/build-windows/Release/LeagueLauncher.exe
