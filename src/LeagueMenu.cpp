@@ -17,6 +17,7 @@
 #include "Options.h"
 #include "Startup.h"
 
+#include <fstream>
 #include <iostream>
 
 #if defined(_WIN32)
