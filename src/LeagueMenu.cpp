@@ -42,6 +42,8 @@ void CopyToClipboard(const std::string& s) {
 #endif
 }
 
+static std::string PromptLeagueServer();
+
 static std::string AskLeagueServer() {
     if (!options.league_server.empty())
         return options.league_server;
