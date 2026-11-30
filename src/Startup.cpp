@@ -577,3 +577,32 @@ void PreGame(const beammp_fs_string& GamePath) {
         }
     }
 }
+
+// LEAGUE: откат к официальному моду — та же логика, но источник стоковый backend.
+// После этого стоковый лаунчер и наш показывают одинаковую картину.
+void RestoreStockMod() {
+    info("Restoring official BeamMP mod...");
+    std::string LatestHash = HTTP::Get("https://backend.beammp.com/sha/mod?branch=" + Branch + "&pk=" + PublicKey);
+    transform(LatestHash.begin(), LatestHash.end(), LatestHash.begin(), ::tolower);
+    LatestHash.erase(std::remove_if(LatestHash.begin(), LatestHash.end(),
+                         [](auto const& c) -> bool { return !std::isalnum(c); }),
+        LatestHash.end());
+    std::regex sha256_pattern(R"(^[a-fA-F0-9]{64}$)");
+    std::smatch match;
+    if (LatestHash.length() != 64 || !std::regex_match(LatestHash, match, sha256_pattern)) {
+        error("Invalid hash from backend, cannot restore stock mod.");
+        return;
+    }
+#if defined(_WIN32)
+    std::wstring ZipPath(GetGamePath() / LR"(mods\multiplayer\BeamMP.zip)");
+#elif defined(__linux__)
+    std::string ZipPath(GetGamePath() / R"(mods/multiplayer/beammp.zip)");
+#endif
+    HTTP::Download("https://backend.beammp.com/builds/client?download=true&pk=" + PublicKey + "&branch=" + Branch,
+        ZipPath, LatestHash);
+    beammp_fs_string Target(GetGamePath() / beammp_wide("mods/unpacked/beammp"));
+    if (fs::is_directory(Target) && !fs::is_directory(Target + beammp_wide("/.git"))) {
+        fs::remove_all(Target);
+    }
+    info("Official mod restored. Stock launcher will now see its own files.");
+}

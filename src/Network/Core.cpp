@@ -6,6 +6,7 @@
 
 #include "Http.h"
 #include "Network/network.hpp"
+#include "Options.h"
 #include "Security/Init.h"
 #include "Utils.h"
 #include <cstdlib>
@@ -226,7 +227,34 @@ void Parse(std::string Data, SOCKET CSocket) {
             TCPTerminate = true;
             Data.clear();
             futures.push_back(std::async(std::launch::async, []() {
-                CoreSend("B" + HTTP::Get("https://backend.beammp.com/servers-info"));
+                // LEAGUE: наш сервер всегда первый в списке — один клик вместо вбивания IP.
+                // Формат записи повторяет backend servers-info.
+                std::string leagueEntry;
+                {
+                    std::string srv = options.league_server;
+                    auto colon = srv.find_last_of(':');
+                    std::string ip = colon == std::string::npos ? srv : srv.substr(0, colon);
+                    std::string port = colon == std::string::npos ? "30814" : srv.substr(colon + 1);
+                    leagueEntry = "{\"owner\":\"league\",\"ip\":\"" + ip + "\",\"port\":" + port
+                        + ",\"sname\":\"[LEAGUE] test server (auto)\",\"sdesc\":\"League server, added by League Launcher\","
+                          "\"map\":\"/levels/gridmap_v2/info.json\",\"tags\":\"League\",\"players\":0,\"maxplayers\":12,"
+                          "\"playerslist\":\"\",\"modlist\":\"\",\"modstotal\":0,\"modstotalsize\":\"0\","
+                          "\"version\":\"3.9.3\",\"cversion\":\"2.7.0\",\"location\":\"RU\","
+                          "\"private\":true,\"password\":false,\"guests\":false,"
+                          "\"official\":false,\"featured\":true,\"partner\":false,\"trusted\":false}";
+                }
+                std::string backend;
+                try {
+                    backend = HTTP::Get("https://backend.beammp.com/servers-info");
+                } catch (...) {
+                    backend.clear();
+                }
+                std::string list;
+                if (backend.size() > 2 && backend.front() == '[')
+                    list = "[" + leagueEntry + "," + backend.substr(1);
+                else
+                    list = "[" + leagueEntry + "]";
+                CoreSend("B" + list);
             }));
         }
         break;

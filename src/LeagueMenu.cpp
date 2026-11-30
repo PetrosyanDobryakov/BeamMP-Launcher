@@ -76,6 +76,7 @@ int LeagueMenu() {
                   << "[3] My server: stop\n"
                   << "[4] My server: show log\n"
                   << "[5] Set league server address\n"
+                  << "[6] Restore official BeamMP mod (rollback)\n"
                   << "[0] Exit\n"
                   << "> " << std::flush;
         std::string choice;
@@ -103,6 +104,8 @@ int LeagueMenu() {
             s.erase(s.find_last_not_of(" \t\r\n") + 1);
             if (!s.empty())
                 SaveLeagueServer(s);
+        } else if (choice == "6") {
+            RestoreStockMod();
         } else if (choice == "0") {
             return 0; // exit
         }
