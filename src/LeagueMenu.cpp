@@ -45,13 +45,27 @@ void CopyToClipboard(const std::string& s) {
 static std::string AskLeagueServer() {
     if (!options.league_server.empty())
         return options.league_server;
-    warn("League server is not set (LeagueLauncher.cfg -> \"LeagueServer\": \"ip:port\").");
-    info("Type league server address (e.g. 10.242.0.4:30814), empty = back:");
-    std::string s;
-    std::getline(std::cin, s);
-    s.erase(0, s.find_first_not_of(" \t\r\n"));
-    s.erase(s.find_last_not_of(" \t\r\n") + 1);
-    return s;
+    return PromptLeagueServer();
+}
+
+static std::string PromptLeagueServer() {
+    // LEAGUE: принимаем только вид ip:port, иначе меню превращается в "2"
+    while (true) {
+        warn("League server is not set (LeagueLauncher.cfg -> \"LeagueServer\": \"ip:port\").");
+        info("Type league server address (e.g. 10.242.0.4:30814), empty = back:");
+        std::string s;
+        std::getline(std::cin, s);
+        s.erase(0, s.find_first_not_of(" \t\r\n"));
+        s.erase(s.find_last_not_of(" \t\r\n") + 1);
+        if (s.empty())
+            return "";
+        auto colon = s.find_last_of(':');
+        if (colon == std::string::npos || colon == 0 || colon + 1 >= s.size()) {
+            error("Need ip:port format, e.g. 10.242.0.4:30814. Try again.");
+            continue;
+        }
+        return s;
+    }
 }
 
 static void SaveLeagueServer(const std::string& s) {
@@ -100,11 +114,7 @@ int LeagueMenu() {
         } else if (choice == "4") {
             LeagueServer::ShowLog();
         } else if (choice == "5") {
-            info("Type league server address (e.g. 10.242.0.4:30814):");
-            std::string s;
-            std::getline(std::cin, s);
-            s.erase(0, s.find_first_not_of(" \t\r\n"));
-            s.erase(s.find_last_not_of(" \t\r\n") + 1);
+            std::string s = PromptLeagueServer();
             if (!s.empty())
                 SaveLeagueServer(s);
         } else if (choice == "6") {
