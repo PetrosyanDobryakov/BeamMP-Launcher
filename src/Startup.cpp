@@ -76,9 +76,10 @@ Version::Version(const std::array<uint8_t, 3>& v)
 
 beammp_fs_string GetEN() {
 #if defined(_WIN32)
-    return L"BeamMP-Launcher.exe";
+    // LEAGUE: свое имя exe (CheckName требует совпадения)
+    return L"LeagueLauncher.exe";
 #elif defined(__linux__)
-    return "BeamMP-Launcher";
+    return "LeagueLauncher";
 #endif
 }
 
