@@ -35,6 +35,14 @@ void UDPSend(std::string Data) {
     std::scoped_lock lock(UDPSendMutex);
     if (ClientID == -1 || UDPSock == -1)
         return;
+    // LEAGUE DEBUG: count outbound UDP so we can prove packets leave the launcher.
+    // Remove after diagnosing the missing-positions issue.
+    static long long udpDbgCount = 0;
+    if ((udpDbgCount % 600) == 0) {
+        debug("LEAGUE udp out #" + std::to_string(udpDbgCount) + " size=" + std::to_string(Data.size())
+            + " head=" + Data.substr(0, 4));
+    }
+    udpDbgCount++;
     if (Data.length() > 400) {
         auto res = Comp(std::span<char>(Data.data(), Data.size()));
         Data = "ABG:" + std::string(res.data(), res.size());
