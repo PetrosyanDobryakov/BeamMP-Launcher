@@ -40,7 +40,7 @@ void UDPSend(std::string Data) {
     static long long UdpDbgCount = 0;
     if ((UdpDbgCount % 600) == 0) {
         debug("LEAGUE udp out #" + std::to_string(UdpDbgCount) + " size=" + std::to_string(Data.size())
-            + " head=" + Data.substr(0, 4));
+            + " head=" + Data.substr(0, 4) + " dst=" + std::string(inet_ntoa(ToServer->sin_addr)) + ":" + std::to_string(ntohs(ToServer->sin_port)));
     }
     UdpDbgCount++;
     if (Data.length() > 400) {
