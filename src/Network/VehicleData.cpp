@@ -37,12 +37,12 @@ void UDPSend(std::string Data) {
         return;
     // LEAGUE DEBUG: count outbound UDP so we can prove packets leave the launcher.
     // Remove after diagnosing the missing-positions issue.
-    static long long UdpDbgCount = 0;
-    if ((UdpDbgCount % 600) == 0) {
-        debug("LEAGUE udp out #" + std::to_string(UdpDbgCount) + " size=" + std::to_string(Data.size())
+    static long long UdpN = 0;
+    if ((UdpN % 600) == 0) {
+        debug("LEAGUE udp cid=" + std::to_string(ClientID) + " n=" + std::to_string(UdpN) + " size=" + std::to_string(Data.size())
             + " head=" + Data.substr(0, 4) + " dst=" + std::string(inet_ntoa(ToServer->sin_addr)) + ":" + std::to_string(ntohs(ToServer->sin_port)));
     }
-    UdpDbgCount++;
+    UdpN++;
     if (Data.length() > 400) {
         auto res = Comp(std::span<char>(Data.data(), Data.size()));
         Data = "ABG:" + std::string(res.data(), res.size());
